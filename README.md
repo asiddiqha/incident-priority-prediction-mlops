@@ -10,6 +10,8 @@ Flags IT service tickets that are likely to become **Priority 1 or 2 at the mome
 
 The project walks through the full data science workflow, step by step: data quality and leakage audit, statistical testing, anomaly detection, feature engineering and selection, hyperparameter tuning, imbalance-aware evaluation with confidence intervals, time-series forecasting, and production MLOps (MLflow registry, FastAPI, Streamlit, Docker, GitHub Actions, drift monitoring and retraining).
 
+📄 **Full project report (12 pages, PDF):** [Incident_Priority_Prediction_Report.pdf](Incident_Priority_Prediction_Report.pdf)
+
 ## The problem it solves in production
 
 - **Problem:** urgent (P1/P2) incidents are only about 1.5% of tickets and are usually recognised after manual triage sets Impact and Urgency. By then the outage may already be affecting users, and agents cannot hand-check every new ticket.
@@ -85,6 +87,22 @@ itsm_incidents.csv ─► validate + clean ─► stratified 60/20/20 split
 | Streamlit: weekly volume forecast | Streamlit: model and monitoring |
 |---|---|
 | ![forecast](screenshots/streamlit_forecast.png) | ![monitoring](screenshots/streamlit_model_monitoring.png) |
+
+| Streamlit: routine ticket with plain-language reasons | MLflow: forecasting experiment |
+|---|---|
+| ![routine](screenshots/streamlit_low_risk_result.png) | ![forecast runs](screenshots/mlflow_forecast_runs.png) |
+
+### FastAPI (Swagger UI at `/docs`)
+
+| Endpoints | Live `/predict` call: request and response |
+|---|---|
+| ![swagger endpoints](screenshots/swagger_endpoints.png) | ![swagger predict](screenshots/swagger_predict.png) |
+
+### GitHub Actions CI
+
+Every push runs the tests, then builds the Docker image and checks that `/health`, `/predict` and `/forecast` answer inside the container.
+
+![GitHub Actions CI](screenshots/github_actions_ci.png)
 
 ## Synthetic data
 
