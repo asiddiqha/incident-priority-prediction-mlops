@@ -1,0 +1,11 @@
+# Minimal runtime for the API container (must match the versions the model was trained with)
+pandas==2.3.3
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.6.1
+lightgbm==4.6.0
+xgboost==2.1.4
+fastapi==0.128.8
+uvicorn==0.39.0
+pydantic==2.13.5
+joblib==1.6.0

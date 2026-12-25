@@ -1,0 +1,114 @@
+{
+  "selected_model": "xgboost_tuned",
+  "selection_metric": "validation PR-AUC",
+  "decision_threshold": 0.2207,
+  "threshold_policy": "max precision with recall >= 0.80",
+  "validation": {
+    "pr_auc": 0.3744,
+    "roc_auc": 0.9441,
+    "recall": 0.7214,
+    "precision": 0.263,
+    "f1": 0.3855,
+    "accuracy": 0.9644,
+    "flag_rate": 0.0425,
+    "threshold": 0.5
+  },
+  "validation_at_threshold": {
+    "pr_auc": 0.3744,
+    "roc_auc": 0.9441,
+    "recall": 0.8,
+    "precision": 0.1373,
+    "f1": 0.2343,
+    "accuracy": 0.9191,
+    "flag_rate": 0.0902,
+    "threshold": 0.2207
+  },
+  "validation_brier": 0.03129,
+  "calibration_curve": {
+    "mean_predicted": [
+      0.0004,
+      0.0012,
+      0.0026,
+      0.0047,
+      0.0083,
+      0.0147,
+      0.027,
+      0.0526,
+      0.1194,
+      0.5241
+    ],
+    "fraction_positive": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0022,
+      0.0011,
+      0.0044,
+      0.0066,
+      0.0144,
+      0.126
+    ]
+  },
+  "test": {
+    "pr_auc": 0.5473,
+    "roc_auc": 0.9478,
+    "recall": 0.8214,
+    "precision": 0.1471,
+    "f1": 0.2495,
+    "accuracy": 0.9235,
+    "flag_rate": 0.0864,
+    "threshold": 0.2207
+  },
+  "test_confusion": {
+    "tn": 8239,
+    "fp": 667,
+    "fn": 25,
+    "tp": 115
+  },
+  "test_pr_auc_95ci": [
+    0.4665,
+    0.6338
+  ],
+  "test_recall_95ci": [
+    0.7571,
+    0.8786
+  ],
+  "baseline_internship_test": {
+    "pr_auc": 0.541,
+    "roc_auc": 0.9556,
+    "recall": 0.8857,
+    "precision": 0.0983,
+    "f1": 0.1769,
+    "accuracy": 0.8724,
+    "flag_rate": 0.1395,
+    "threshold": 0.0184
+  },
+  "mcnemar_vs_baseline": {
+    "a_right_b_wrong": 704,
+    "a_wrong_b_right": 242,
+    "statistic": 224.652,
+    "p_value": 8.743047834996739e-51
+  },
+  "temporal_check": {
+    "pr_auc": 0.3252,
+    "roc_auc": 0.9134,
+    "recall": 0.7248,
+    "precision": 0.0973,
+    "f1": 0.1716,
+    "accuracy": 0.9157,
+    "flag_rate": 0.0898,
+    "threshold": 0.2207,
+    "test_period_starts": "2014-02-18"
+  },
+  "split_sizes": {
+    "train": 27135,
+    "validation": 9045,
+    "test": 9046
+  },
+  "positive_rate": 0.01548,
+  "registry_model": "itsm_high_priority_classifier",
+  "registered_version": "2",
+  "promoted_to_production": true,
+  "production_alias_version": "2"
+}

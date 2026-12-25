@@ -1,0 +1,45 @@
+{
+  "timestamp": "2026-12-25T07:33:02.525831+00:00",
+  "batch": "current_batch_stable.csv",
+  "triggered": false,
+  "reasons": [],
+  "drift_summary": {
+    "batch": "current_batch_stable.csv",
+    "prediction_psi": 0.0498,
+    "mean_score_reference": 0.08,
+    "mean_score_current": 0.0731,
+    "flag_rate_reference": 0.098,
+    "flag_rate_current": 0.0847,
+    "features_checked": 17,
+    "features_drifted": 0,
+    "share_drifted": 0.0,
+    "top_drifted": [
+      {
+        "feature": "ci_tickets_prev_7d",
+        "psi": 0.0637
+      },
+      {
+        "feature": "ci_tickets_prev_24h",
+        "psi": 0.0623
+      },
+      {
+        "feature": "CI_Cat",
+        "psi": 0.0587
+      },
+      {
+        "feature": "CI_Subcat",
+        "psi": 0.0533
+      },
+      {
+        "feature": "CI_Name_target_enc",
+        "psi": 0.0418
+      }
+    ],
+    "evidently_drifted_columns": 6,
+    "evidently_share": 0.06521739130434782,
+    "reference_rows": 3000,
+    "current_rows": 3000,
+    "interpretation": "PSI < 0.10 stable, 0.10-0.20 moderate, > 0.20 significant shift."
+  },
+  "action": "no_retraining"
+}

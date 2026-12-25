@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+artifacts/predictions.log
+artifacts/tune.log
+.pytest_cache/
+.claude/
+.agents/
+.DS_Store
+mlruns/

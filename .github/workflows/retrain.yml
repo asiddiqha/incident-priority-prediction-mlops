@@ -1,0 +1,41 @@
+name: retrain
+
+# Manual end-to-end retraining: tuning (small budget in CI), training, registry, forecast.
+on:
+  workflow_dispatch:
+    inputs:
+      lgbm_trials:
+        description: "Optuna trials for LightGBM"
+        default: "10"
+      xgb_trials:
+        description: "Optuna trials for XGBoost"
+        default: "6"
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    env:
+      LGBM_TRIALS: ${{ github.event.inputs.lgbm_trials }}
+      XGB_TRIALS: ${{ github.event.inputs.xgb_trials }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Tune, train, register, forecast
+        run: |
+          python -m src.tune
+          python -m src.train
+          python -m src.forecast
+      - run: pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrained-model
+          path: |
+            artifacts/best_model.pkl
+            artifacts/metrics.json
+            artifacts/model_comparison.csv
+            artifacts/forecast.json
+            mlflow.db

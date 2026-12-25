@@ -1,0 +1,32 @@
+name: drift-monitoring
+
+# Weekly drift check on the latest batch, plus manual runs. Publishes the drift report and
+# the retraining decision as build artifacts; retraining itself is a separate manual workflow.
+on:
+  schedule:
+    - cron: "17 3 * * 1"     # Mondays 03:17 UTC
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Build current batch and check drift
+        run: |
+          python -m src.generate_current_batch
+          python -m src.monitoring
+          python -c "from src.retrain import run_retraining_workflow as r; import json; d=r(execute=False); print(json.dumps(d, indent=2, default=str))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drift-report
+          path: |
+            artifacts/drift_summary.json
+            artifacts/feature_drift.csv
+            artifacts/drift_report.html
+            artifacts/retraining_decision.json

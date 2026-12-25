@@ -1,0 +1,36 @@
+feature_a,feature_b,spearman
+CI_Cat_displaydevice,ci_cat_subcat_displaydevice|Monitor,1.0
+CI_Cat_Unknown,ci_cat_subcat_Unknown|Unknown,1.0
+CI_Cat_Unknown,CI_Subcat_Unknown,1.0
+CI_Subcat_SAP,ci_cat_subcat_application|SAP,1.0
+CI_Subcat_Scanner,ci_cat_subcat_officeelectronics|Scanner,1.0
+CI_Subcat_System Software,ci_cat_subcat_software|System Software,1.0
+CI_Cat_displaydevice,CI_Subcat_Monitor,1.0
+CI_Subcat_Automation Software,ci_cat_subcat_software|Automation Software,1.0
+CI_Subcat_Banking Device,ci_cat_subcat_computer|Banking Device,1.0
+CI_Subcat_Controller,ci_cat_subcat_storage|Controller,1.0
+CI_Subcat_DataCenterEquipment,ci_cat_subcat_hardware|DataCenterEquipment,1.0
+CI_Subcat_Desktop Application,ci_cat_subcat_application|Desktop Application,1.0
+CI_Subcat_Encryption,ci_cat_subcat_hardware|Encryption,1.0
+CI_Subcat_Desktop,ci_cat_subcat_computer|Desktop,1.0
+CI_Subcat_Database,ci_cat_subcat_database|Database,1.0
+CI_Subcat_MigratieDummy,ci_cat_subcat_hardware|MigratieDummy,1.0
+CI_Subcat_Linux Server,ci_cat_subcat_computer|Linux Server,1.0
+CI_Subcat_Laptop,ci_cat_subcat_computer|Laptop,1.0
+CI_Subcat_Exchange,ci_cat_subcat_application|Exchange,1.0
+CI_Subcat_Windows Server,ci_cat_subcat_computer|Windows Server,1.0
+CI_Subcat_Omgeving,ci_cat_subcat_computer|Omgeving,1.0
+CI_Subcat_Printer,ci_cat_subcat_officeelectronics|Printer,1.0
+CI_Subcat_Unknown,ci_cat_subcat_Unknown|Unknown,1.0
+CI_Subcat_Monitor,ci_cat_subcat_displaydevice|Monitor,1.0
+CI_Subcat_SAN,ci_cat_subcat_storage|SAN,1.0
+Category_incident,Category_request for information,0.999177254220313
+CI_Cat_database,ci_cat_subcat_database|Database,0.9952534304505628
+CI_Cat_database,CI_Subcat_Database,0.9952534304505628
+CI_Subcat_Client Based Application,ci_cat_subcat_application|Client Based Application,0.9925999903574313
+open_dayofweek,dow_cos,0.9924064093940435
+open_hour,hour_sin,0.9907473453524066
+CI_Subcat_Server Based Application,ci_cat_subcat_application|Server Based Application,0.9402787933762083
+CI_Subcat_infrequent_sklearn,ci_cat_subcat_infrequent_sklearn,0.9384401417054087
+CI_Name_freq,ci_tickets_prev_7d,0.927175264788014
+CI_Subcat_Citrix,ci_cat_subcat_application|Citrix,0.9054718047983997

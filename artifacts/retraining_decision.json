@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-12-25T07:33:15.040212+00:00",
+  "batch": "current_batch.csv",
+  "triggered": true,
+  "reasons": [
+    "prediction PSI 0.317 > 0.2",
+    "53% of features drifted > 30%",
+    "flag rate moved from 0.098 to 0.254"
+  ],
+  "drift_summary": {
+    "batch": "current_batch.csv",
+    "prediction_psi": 0.3166,
+    "mean_score_reference": 0.08,
+    "mean_score_current": 0.152,
+    "flag_rate_reference": 0.098,
+    "flag_rate_current": 0.254,
+    "features_checked": 17,
+    "features_drifted": 9,
+    "share_drifted": 0.5294,
+    "top_drifted": [
+      {
+        "feature": "CI_Subcat",
+        "psi": 1.4944
+      },
+      {
+        "feature": "CI_Cat",
+        "psi": 1.3749
+      },
+      {
+        "feature": "CI_Name_freq",
+        "psi": 0.4922
+      },
+      {
+        "feature": "CI_Subcat_target_enc",
+        "psi": 0.4711
+      },
+      {
+        "feature": "ci_tickets_prev_7d",
+        "psi": 0.3703
+      }
+    ],
+    "evidently_drifted_columns": 18,
+    "evidently_share": 0.1956521739130435,
+    "reference_rows": 3000,
+    "current_rows": 3000,
+    "interpretation": "PSI < 0.10 stable, 0.10-0.20 moderate, > 0.20 significant shift."
+  },
+  "action": "retrained_and_registered",
+  "selected_model": "xgboost_tuned",
+  "test_metrics": {
+    "pr_auc": 0.5473,
+    "roc_auc": 0.9478,
+    "recall": 0.8214,
+    "precision": 0.1471,
+    "f1": 0.2495,
+    "accuracy": 0.9235,
+    "flag_rate": 0.0864,
+    "threshold": 0.2207
+  },
+  "new_version": "2",
+  "promoted_to_production": true,
+  "production_version": "2",
+  "note": "Labels for the shifted batch are not available yet, so the retrain refreshes the model on all labelled history; the gate only promotes if validation PR-AUC holds."
+}

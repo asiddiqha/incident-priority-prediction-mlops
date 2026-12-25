@@ -1,0 +1,8 @@
+feature_set,k,cv_pr_auc,cv_std
+baseline (internship notebook),,0.3909,0.0163
+"engineered, top 10 consensus",10.0,0.4328,0.0255
+"engineered, top 15 consensus",15.0,0.4219,0.0154
+"engineered, top 20 consensus",20.0,0.4273,0.0131
+"engineered, top 30 consensus",30.0,0.4157,0.0082
+"engineered, top 45 consensus",45.0,0.4168,0.0139
+"engineered, all",92.0,0.4209,0.0284

@@ -1,0 +1,39 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install runtime + test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-serve.txt pytest==8.4.2 httpx==0.29.0
+      - name: Run tests (API contract, feature leakage checks, stats helpers)
+        run: pytest -q
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t incident-priority-api:ci .
+      - name: Smoke test the running container
+        run: |
+          docker run -d -p 8000:8000 --name api incident-priority-api:ci
+          for i in $(seq 1 30); do curl -sf http://localhost:8000/health && break; sleep 2; done
+          curl -sf http://localhost:8000/health | grep -q '"model_loaded":true'
+          curl -sf -X POST http://localhost:8000/predict -H "Content-Type: application/json" \
+            -d '{"CI_Name":"SUB000456","CI_Cat":"application","CI_Subcat":"Server Based Application","WBS":"WBS000073","Category":"incident","Open_Time":"20-03-2014 09:15"}'
+          curl -sf http://localhost:8000/forecast > /dev/null
+          docker logs api | tail -20
