@@ -2,7 +2,7 @@
 
 Data: the real stable period (Oct 2013 to Mar 2014, 26 weeks) continued by the synthetic
 two-year extension (see src/synthetic.py), giving 130 weekly points, enough for yearly
-seasonality. The real-only 26-week holdout from the internship notebook is reproduced too.
+seasonality. A real-data-only 26-week holdout is reported as well.
 
 Diagnostics: STL decomposition, ADF and KPSS stationarity tests, ACF/PACF, Ljung-Box on residuals.
 Models: naive, seasonal naive, 4-week moving average, linear trend, Holt (damped trend),
@@ -180,7 +180,7 @@ def backtest(y, h=cfg.FORECAST_HORIZON, origins=ORIGINS):
 
 
 def real_only_holdout(holdout=6):
-    """The internship notebook's setup: 26 real weeks, last 6 held out."""
+    """Real data only: 26 weeks, last 6 held out."""
     y = weekly_series(extended=False)
     train, test = y.iloc[:-holdout], y.iloc[-holdout:]
     rows = []

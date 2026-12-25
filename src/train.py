@@ -1,8 +1,8 @@
 """Train candidates, track in MLflow, choose by validation PR-AUC, set the threshold, test once, register.
 
 Candidates (all full sklearn Pipelines: raw ticket fields -> features -> model):
-  logreg_baseline             internship features, scaled, class-balanced logistic regression
-  lightgbm_baseline           internship features + LightGBM defaults (reproduces the notebook)
+  logreg_baseline             simple baseline features, scaled, class-balanced logistic regression
+  lightgbm_baseline           simple baseline features + LightGBM defaults
   logreg_engineered           engineered features, scaled logistic regression
   random_forest_engineered    engineered features, balanced random forest
   lightgbm_engineered         engineered features, LightGBM defaults
@@ -11,8 +11,8 @@ Candidates (all full sklearn Pipelines: raw ticket fields -> features -> model):
   lightgbm_tuned_selected     tuned LightGBM on the consensus-selected feature subset
 
 Selection: validation PR-AUC. Decision threshold: chosen on validation (max precision with
-recall >= MIN_RECALL). Test split: used once, with bootstrap CIs and a McNemar test against
-the internship baseline. A chronological split checks the model still works on newer tickets.
+recall >= MIN_RECALL). Test split: used once, with bootstrap CIs.
+A chronological split checks the model still works on newer tickets.
 """
 import json
 
@@ -153,11 +153,6 @@ def train_and_log():
     pr_auc_ci = sa.bootstrap_ci(average_precision_score, y_test, test_prob, n_boot=1000)
     recall_ci = sa.bootstrap_ci(lambda yt, p: recall_score(yt, (p >= threshold).astype(int)),
                                 y_test, test_prob, n_boot=1000)
-    base = results["lightgbm_baseline"]
-    base_thr, _ = choose_threshold(y_val, base["val_prob"], cfg.MIN_RECALL)
-    base_test_prob = base["model"].predict_proba(X_test)[:, 1]
-    base_test = compute_metrics(y_test, base_test_prob, base_thr)
-    mcn = sa.mcnemar_test(y_test, (test_prob >= threshold).astype(int), (base_test_prob >= base_thr).astype(int))
 
     # ---- temporal robustness (same configuration, chronological split)
     Xtr_t, Xte_t, ytr_t, yte_t, cut_date = dp.get_temporal_split()
@@ -200,7 +195,7 @@ def train_and_log():
         joblib.dump(best["model"], cfg.ARTIFACT_DIR / "best_model.pkl", compress=3)
     (cfg.ARTIFACT_DIR / "input_columns.json").write_text(json.dumps(cfg.RAW_INPUT_COLS, indent=2))
     comparison.to_csv(cfg.ARTIFACT_DIR / "model_comparison.csv", index=False)
-    pd.DataFrame({"y_true": y_test.values, "prob_selected": test_prob, "prob_baseline": base_test_prob}) \
+    pd.DataFrame({"y_true": y_test.values, "prob_selected": test_prob}) \
         .to_csv(cfg.ARTIFACT_DIR / "test_predictions.csv", index=False)
     X_train.sample(min(3000, len(X_train)), random_state=cfg.RANDOM_STATE) \
         .to_csv(cfg.ARTIFACT_DIR / "reference_sample.csv", index=False)
@@ -213,7 +208,6 @@ def train_and_log():
         "test": test, "test_confusion": test_cm,
         "test_pr_auc_95ci": [round(pr_auc_ci[1], 4), round(pr_auc_ci[2], 4)],
         "test_recall_95ci": [round(recall_ci[1], 4), round(recall_ci[2], 4)],
-        "baseline_internship_test": base_test, "mcnemar_vs_baseline": mcn,
         "temporal_check": temporal,
         "split_sizes": {"train": len(X_train), "validation": len(X_val), "test": len(X_test)},
         "positive_rate": round(float(y_train.mean()), 5),

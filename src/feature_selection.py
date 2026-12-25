@@ -141,7 +141,7 @@ def ablation(X_train, y_train, ordered_features, history, ks=(10, 15, 20, 30, 45
     for fs in ("baseline",):
         pipe = Pipeline([("pre", dp.build_preprocessor(fs, history=history)), ("clf", _lgbm(spw))])
         s = cross_val_score(pipe, X_train, y_train, cv=cv, scoring="average_precision")
-        rows.append({"feature_set": "baseline (internship notebook)", "k": None,
+        rows.append({"feature_set": "baseline features", "k": None,
                      "cv_pr_auc": s.mean(), "cv_std": s.std()})
     for k in ks:
         cols = None if k is None else list(ordered_features[:k])

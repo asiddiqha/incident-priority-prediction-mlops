@@ -16,9 +16,9 @@ The project walks through the full data science workflow, step by step: data qua
 
 - **Problem:** urgent (P1/P2) incidents are only about 1.5% of tickets and are usually recognised after manual triage sets Impact and Urgency. By then the outage may already be affecting users, and agents cannot hand-check every new ticket.
 - **Objective:** score every ticket *at the moment it is logged*, using only information available then, and route the likely-urgent ones to immediate review with a plain-language reason; forecast weekly volume so the desk can plan staffing.
-- **Outcome on held-out data:** catches 82 of every 100 urgent tickets while sending 9 of every 100 tickets for review, about 38% fewer reviews than the internship model at the same catch rate. The service monitors incoming tickets and retrains when patterns shift.
+- **Outcome on held-out data:** catches 82 of every 100 urgent tickets while sending 9 of every 100 tickets for review. The service monitors incoming tickets and retrains when patterns shift.
 
-It extends a project I worked on during my AI/ML internship at Rubixe (ABC Tech ITSM data, 46,606 tickets), shared here with permission.
+Data: ABC Tech ITSM incident records, 46,606 tickets (Oct 2013 to Mar 2014 stable period).
 
 ![Streamlit UI](screenshots/streamlit_triage_high_risk.png)
 
@@ -30,10 +30,9 @@ It extends a project I worked on during my AI/ML internship at Rubixe (ABC Tech 
 | Leakage audit | Impact × Urgency maps to exactly one Priority for 100% of combinations, so both are excluded; only intake-time fields are used |
 | Feature engineering | 6 raw fields → 92 features (calendar, cyclical, CI hierarchy, frequency and out-of-fold target encoding, recent-load counts); 5-fold CV PR-AUC **0.391 → 0.421** with the same model |
 | Tuning | Optuna TPE with stratified CV on train only, 45 trials logged to MLflow; LightGBM CV PR-AUC 0.42 → **0.47** |
-| Model selection (validation PR-AUC) | 8 candidates; **tuned XGBoost 0.374** selected (tuned LightGBM 0.371, internship baseline 0.318) |
+| Model selection (validation PR-AUC) | 8 candidates; **tuned XGBoost 0.374** selected (tuned LightGBM 0.371, baseline-features LightGBM 0.318) |
 | Decision threshold | chosen on validation: highest precision with recall ≥ 80% |
 | Held-out test (used once) | PR-AUC **0.547** (95% CI 0.47 to 0.63), recall **82.1%** (95% CI 76% to 88%), flags **8.6%** of tickets |
-| vs internship baseline at the same recall policy | flags 8.6% vs 14.0% of tickets: **~38% fewer reviews** for the same coverage (McNemar p ≈ 1e-50) |
 | Temporal check (train older → test newest 20%) | PR-AUC 0.33, recall 72%: performance drops on newer tickets, which motivates monitoring |
 | Forecasting | SARIMAX + Fourier seasonality + holiday dummy: backtest MAE **140 tickets/week (8.8% MAPE)**, residuals pass Ljung-Box |
 | Monitoring | stable batch: prediction PSI 0.05, no action; injected outage batch: PSI 0.32, 9/17 features drifted, so retraining was triggered, version 2 registered and promoted |
@@ -45,12 +44,11 @@ An honest note on the numbers: with only 140 positives per split, PR-AUC moves b
 
 | # | Notebook | Highlights |
 |---|---|---|
-| 00 | `00_Internship_Original_Notebook` | the original internship analysis this project builds on |
 | 01 | `01_Data_Understanding_and_Quality` | schema, non-standard missing markers, rare-event target with a Wilson CI, leakage audit, system go-live artefact |
 | 02 | `02_Statistical_Analysis` | descriptives, normality tests (Shapiro, D'Agostino, Anderson-Darling, Q-Q), Fisher exact + odds ratios + Cohen's h, chi-square + bias-corrected Cramér's V + Benjamini-Hochberg, Mann-Whitney + rank-biserial, Welch t + Cohen's d, KS, point-biserial, Levene, ANOVA + η², Kruskal-Wallis + ε², Tukey HSD, Pearson vs Spearman |
 | 03 | `03_Anomaly_Detection` | z-score, modified z (MAD), IQR, Isolation Forest, LOF, Jaccard agreement, weekday-adjusted daily anomalies |
 | 04 | `04_Feature_Engineering_and_Selection` | 7 feature families as sklearn transformers; filter (chi², ANOVA F, mutual information), wrapper (RFECV), embedded (Lasso, tree gain), permutation importance, PCA, consensus ranking, ablation |
-| 05 | `05_Model_Development_Tuning_and_Evaluation` | Optuna search, 8-model comparison, threshold policy, calibration, bootstrap CIs, McNemar, temporal robustness, MLflow registry |
+| 05 | `05_Model_Development_Tuning_and_Evaluation` | Optuna search, 8-model comparison, threshold policy, calibration, bootstrap CIs, temporal robustness, MLflow registry |
 | 06 | `06_Time_Series_Forecasting` | STL, ADF + KPSS, ACF/PACF, 8 models in a rolling-origin backtest, Ljung-Box, interval forecast |
 | 07 | `07_Deployment_Monitoring_and_Retraining` | API with per-prediction explanations, PSI/KS/chi-square drift, auditable retraining, CI/CD |
 
@@ -69,7 +67,7 @@ itsm_incidents.csv ─► validate + clean ─► stratified 60/20/20 split
         sklearn Pipeline: intake-time feature transformers ─► model
               │  Optuna tuning (CV on train) ─► 8 candidates ─► MLflow tracking
               ▼
-     validation: select by PR-AUC, set threshold ─► test once (bootstrap CIs, McNemar)
+     validation: select by PR-AUC, set threshold ─► test once (bootstrap CIs)
               ▼
      MLflow Registry ── promotion gate ──► @production ─► artifacts/best_model.pkl
               ▼
@@ -115,7 +113,7 @@ The real data has only 26 stable weeks (Oct 2013 to Mar 2014), too short for sea
 ├── src/
 │   ├── data_prep.py              # validation, cleaning, splits, preprocessing pipelines
 │   ├── features.py               # feature-engineering transformers (time, frequency, target enc., recent load)
-│   ├── stats_analysis.py         # tests, effect sizes, intervals, bootstrap, McNemar
+│   ├── stats_analysis.py         # tests, effect sizes, intervals, bootstrap
 │   ├── anomaly.py                # z-score, MAD, IQR, Isolation Forest, LOF, daily anomalies
 │   ├── feature_selection.py      # filter / wrapper / embedded / permutation / PCA / ablation
 │   ├── tune.py                   # Optuna + MLflow nested runs

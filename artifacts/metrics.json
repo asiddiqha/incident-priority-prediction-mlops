@@ -74,22 +74,6 @@
     0.7571,
     0.8786
   ],
-  "baseline_internship_test": {
-    "pr_auc": 0.541,
-    "roc_auc": 0.9556,
-    "recall": 0.8857,
-    "precision": 0.0983,
-    "f1": 0.1769,
-    "accuracy": 0.8724,
-    "flag_rate": 0.1395,
-    "threshold": 0.0184
-  },
-  "mcnemar_vs_baseline": {
-    "a_right_b_wrong": 704,
-    "a_wrong_b_right": 242,
-    "statistic": 224.652,
-    "p_value": 8.743047834996739e-51
-  },
   "temporal_check": {
     "pr_auc": 0.3252,
     "roc_auc": 0.9134,

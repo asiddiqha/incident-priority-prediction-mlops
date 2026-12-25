@@ -86,7 +86,7 @@ def ticket_history(raw=None):
 def build_preprocessor(feature_set="engineered", scale=False, history=None):
     """Raw ticket fields in, model-ready matrix out.
 
-    feature_set="baseline"   the internship notebook's features: hour/weekday/month,
+    feature_set="baseline"   simple starting-point features: hour/weekday/month,
                              one-hot CI_Cat/CI_Subcat/Category, frequency-encoded CI_Name/WBS.
     feature_set="engineered" baseline + extended calendar/cyclical features, CI hierarchy combo,
                              rare-category grouping, out-of-fold target encoding and recent-load counts.

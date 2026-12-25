@@ -24,7 +24,7 @@ REF = ARTIFACTS / "reference_sample.csv"
 MODEL_NAMES = {"xgboost_tuned": "XGBoost (tuned)", "lightgbm_tuned": "LightGBM (tuned)",
                "random_forest_engineered": "Random forest", "lightgbm_tuned_selected": "LightGBM (tuned, top-10 features)",
                "lightgbm_engineered": "LightGBM (default settings)", "logreg_engineered": "Logistic regression",
-               "lightgbm_baseline": "Internship model (LightGBM)", "logreg_baseline": "Internship logistic regression"}
+               "lightgbm_baseline": "LightGBM (baseline features)", "logreg_baseline": "Logistic regression (baseline features)"}
 CATEGORY_LABELS = {"application": "Application", "subapplication": "Sub-application", "computer": "Computer",
                    "storage": "Storage", "database": "Database", "hardware": "Hardware",
                    "networkcomponents": "Network", "displaydevice": "Display device",
@@ -150,10 +150,8 @@ with right:
 # ---- objective: what problem this solves in production
 _m = json.loads((ARTIFACTS / "metrics.json").read_text()) if (ARTIFACTS / "metrics.json").exists() else {}
 _t = _m.get("test", {})
-_b = _m.get("baseline_internship_test", {}).get("flag_rate")
 _catch = f"{round(_t['recall'] * 100)} of every 100" if _t else "most"
 _review = f"{round(_t['flag_rate'] * 100)} of every 100" if _t else "a small share of"
-_fewer = f" ({1 - _t['flag_rate'] / _b:.0%} fewer than the previous approach)" if _t and _b else ""
 o1, o2, o3 = st.columns(3, gap="medium")
 o1.markdown("""<div class="kpi"><div style="font-weight:700;margin-bottom:6px">⚠️ The problem</div>
     Urgent incidents are rare (about 1 in 65 tickets) and are usually recognised only after someone triages
@@ -164,7 +162,7 @@ o2.markdown("""<div class="kpi"><div style="font-weight:700;margin-bottom:6px">�
     ticket type, time, and recent bursts of tickets), flags the likely-urgent ones with plain reasons, and
     forecasts ticket volume for the next 4 weeks for staffing.</div>""", unsafe_allow_html=True)
 o3.markdown(f"""<div class="kpi"><div style="font-weight:700;margin-bottom:6px">✅ Result in production</div>
-    Catches <strong>{_catch}</strong> urgent tickets while sending only <strong>{_review}</strong> tickets for review{_fewer}.
+    Catches <strong>{_catch}</strong> urgent tickets while sending only <strong>{_review}</strong> tickets for review.
     It monitors incoming tickets and retrains itself when patterns change.</div>""", unsafe_allow_html=True)
 st.write("")
 
@@ -275,15 +273,13 @@ with tab_perf:
         mfile = ARTIFACTS / "metrics.json"
         m = json.loads(mfile.read_text()) if mfile.exists() else {}
         test, cm = info["test"], info["test_confusion"]
-        base_flag = m.get("baseline_internship_test", {}).get("flag_rate")
-        fewer = (1 - test["flag_rate"] / base_flag) if base_flag else None
         total = sum(cm.values())
         st.markdown("##### Tested on 9,046 past tickets the model had never seen")
         k = st.columns(4)
         kpis = [(f"{round(test['recall'] * 100)} of 100", "urgent tickets are caught"),
                 (f"{round(test['flag_rate'] * 100)} of 100", "tickets are sent for review"),
                 (f"1 in {round(1 / test['precision'])}", "flagged tickets turn out urgent"),
-                (f"{fewer:.0%} fewer" if fewer else "-", "reviews than the internship model, for the same catch rate")]
+                (f"{test['roc_auc']:.0%}", "of the time an urgent ticket is ranked above a routine one")]
         for col, (big, small) in zip(k, kpis):
             col.markdown(f'<div class="kpi"><b>{big}</b><span class="muted">{small}</span></div>', unsafe_allow_html=True)
         st.write("")
